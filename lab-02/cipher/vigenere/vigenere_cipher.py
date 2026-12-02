@@ -1,49 +1,25 @@
 class VigenereCipher:
-    def __init__(self):
-        pass
+    @staticmethod
+    def _key_shifts(key):
+        if not key or not key.isascii() or not key.isalpha():
+            raise ValueError("Key phải gồm các chữ cái A-Z.")
+        return [ord(c.upper()) - ord('A') for c in key]
 
-    def Vigenere_encrypt(self, plain_text, key):
-        key_index = 0
-        encrypted_text = ""
+    def vigenere_encrypt(self, plain_text, key):
+        return self._transform(plain_text, self._key_shifts(key), 1)
 
-        for char in plain_text:
-            if char.isalpha():
-                key_shift = ord(key[key_index % len(key)].upper()) - ord('A')
+    def vigenere_decrypt(self, cipher_text, key):
+        return self._transform(cipher_text, self._key_shifts(key), -1)
 
-                if char.isupper():
-                    encrypted_text += chr(
-                        (ord(char) - ord('A') + key_shift) % 26 + ord('A')
-                    )
-                else:
-                    encrypted_text += chr(
-                        (ord(char) - ord('a') + key_shift) % 26 + ord('a')
-                    )
-
-                key_index += 1
+    @staticmethod
+    def _transform(text, shifts, direction):
+        result, index = [], 0
+        for char in text:
+            if char.isascii() and char.isalpha():
+                base = ord('A') if char.isupper() else ord('a')
+                shift = shifts[index % len(shifts)] * direction
+                result.append(chr((ord(char) - base + shift) % 26 + base))
+                index += 1
             else:
-                encrypted_text += char
-
-        return encrypted_text
-
-    def vigenere_decrypt(self, encrypted_text, key):
-        decrypted_text = ""
-        key_index = 0
-
-        for char in encrypted_text:
-            if char.isalpha():
-                key_shift = ord(key[key_index % len(key)].upper()) - ord('A')
-
-                if char.isupper():
-                    decrypted_text += chr(
-                        (ord(char) - ord('A') - key_shift) % 26 + ord('A')
-                    )
-                else:
-                    decrypted_text += chr(
-                        (ord(char) - ord('a') - key_shift) % 26 + ord('a')
-                    )
-
-                key_index += 1
-            else:
-                decrypted_text += char
-
-        return decrypted_text
+                result.append(char)
+        return ''.join(result)

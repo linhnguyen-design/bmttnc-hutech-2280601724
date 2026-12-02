@@ -1,79 +1,62 @@
-# playfair_cipher.py
+import re
 
 class PlayfairCipher:
-    def __init__(self) -> None:
-        pass
+    def create_playfair_matrix(self, key=""):
+        key = re.sub(r'[^A-Za-z]', '', key.upper()).replace('J', 'I')
+        alphabet = 'ABCDEFGHIKLMNOPQRSTUVWXYZ'
+        sequence = []
+        for char in key + alphabet:
+            if char in alphabet and char not in sequence:
+                sequence.append(char)
+        return [sequence[i:i + 5] for i in range(0, 25, 5)]
 
-    def __init__ (self):
-        pass
+    @staticmethod
+    def _prepare(text):
+        text = re.sub(r'[^A-Za-z]', '', text.upper()).replace('J', 'I')
+        pairs, i = [], 0
+        while i < len(text):
+            first = text[i]
+            if i + 1 >= len(text):
+                second, i = 'X', i + 1
+            elif text[i + 1] == first:
+                second, i = 'X', i + 1
+            else:
+                second, i = text[i + 1], i + 2
+            pairs.append(first + second)
+        return pairs
 
-    def create_playfair_matrix(self, key):
-        key = key.replace("J", "I")
-        key = key.upper()
-        key_set = set(key)
-        alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
-        remaining_letters = [
-            letter for letter in alphabet if letter not in key_set ]
-        matrix = list(key)
-           
-        for letter in  remaining_letters:
-                matrix.append(letter) 
-                if len(matrix) == 25:
-                    break
-                
-        playfair_matrix = [matrix[i:i+5] for i in range(0, len(matrix) , 5)]
-        return playfair_matrix
+    @staticmethod
+    def _coords(matrix):
+        return {char: (r, c) for r, row in enumerate(matrix) for c, char in enumerate(row)}
 
-    def find_letter_coords(self, matrix, letter):
-        for row in range(matrix):
-            for col in range(len(matrix)):
-                if matrix[row][col] == letter:
-                    return row, col
-                
+    def encrypt(self, plain_text, matrix):
+        coords, output = self._coords(matrix), []
+        for pair in self._prepare(plain_text):
+            r1, c1 = coords[pair[0]]; r2, c2 = coords[pair[1]]
+            if r1 == r2:
+                output.extend((matrix[r1][(c1 + 1) % 5], matrix[r2][(c2 + 1) % 5]))
+            elif c1 == c2:
+                output.extend((matrix[(r1 + 1) % 5][c1], matrix[(r2 + 1) % 5][c2]))
+            else:
+                output.extend((matrix[r1][c2], matrix[r2][c1]))
+        return ''.join(output)
+
+    def decrypt(self, cipher_text, matrix):
+        text = re.sub(r'[^A-Za-z]', '', cipher_text.upper()).replace('J', 'I')
+        if len(text) % 2:
+            raise ValueError('Bản mã Playfair phải có số ký tự chẵn.')
+        coords, output = self._coords(matrix), []
+        for i in range(0, len(text), 2):
+            a, b = text[i], text[i + 1]
+            r1, c1 = coords[a]; r2, c2 = coords[b]
+            if r1 == r2:
+                output.extend((matrix[r1][(c1 - 1) % 5], matrix[r2][(c2 - 1) % 5]))
+            elif c1 == c2:
+                output.extend((matrix[(r1 - 1) % 5][c1], matrix[(r2 - 1) % 5][c2]))
+            else:
+                output.extend((matrix[r1][c2], matrix[r2][c1]))
+        return ''.join(output)
+
+    # Backwards-compatible method name used in some lab instructions.
     def Playfair_encrypt(self, plain_text, matrix):
-        plain_text = plain_text.replace("J", "I")  
-        plain_text = plain_text.upper()
-        encrypted_text = ""   
-        
-        for i in range(0, len(plain_text), 2):
-            pair = plain_text[i: i+ 1]      
-            if len(pair) == 1:
-                pair += "X"                
-            row1, col1 = self.find_letter_coords(matrix, pair[0])
-            row2, col2 = self.find_letter_coords(matrix, pair[1])
-            if row1 == row2:
-                encrypted_text += matrix[row1][(col1 + 1) % 5] + matrix[row2][(col2 + 1) % 5]
-            elif col1 == col2:
-                encrypted_text += matrix[(row1 + 1) % 5][col1] + matrix[(row2 + 1) % 5][col2]
-            else:
-                encrypted_text += matrix[row1][col2] + matrix[row2][col1]
-
-    def decrypt(self, ciphertext, matrix):
-        ciphertext = ciphertext.upper()
-        decrypted_text = ""
-        decrypted_text1 = ""
-
-        for i in range(0, len(ciphertext), 2):
-            pair = ciphertext[i:i+ 2]  
-            row1, col1 = self.find_letter_coords(matrix, pair[0])
-            row2, col2 = self.find_letter_coords(matrix, pair[1])
-            if row1 == row2:
-                decrypted_text += matrix[row1][(col1 - 1) % 5] + matrix[row2][(col2 - 1) % 5]
-            elif col1 == col2:
-                decrypted_text += self.matrix[(row1 - 1) % 5][col1] + matrix[(row2 - 1) % 5][col2]
-            else:
-                decrypted_text += self.matrix[row1][col2] + matrix[row2][col1]
-            banro = ""
-            
-        for i in range(0, len(decrypted_text -2), 2):    
-            if decrypted_text[i] == decrypted_text[i+2]:
-                banro += decrypted_text[i]
-            else:
-                banro += decrypted_text[i] + "" + decrypted_text[i+1]
-                
-            if decrypted_text[-1] == "X":
-                banro += decrypted_text[-2]
-            else:
-                banro += decrypted_text[-2]
-                banro += decrypted_text[-1]
-        return banro
+        return self.encrypt(plain_text, matrix)

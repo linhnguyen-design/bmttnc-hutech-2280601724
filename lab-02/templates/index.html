@@ -1,33 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="vi">
 <head>
-    <title>Thực hành An toàn thông tin nâng cao</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css"
-          rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 02 - Classical Cipher</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{background:#f3f5f9;color:#172033}.hero{background:linear-gradient(125deg,#172554,#2563eb);color:#fff;border-radius:18px;padding:28px;margin:24px 0}
+    .panel{border:0;border-radius:16px;box-shadow:0 8px 28px #17255412}.form-control,.form-select{border-radius:10px}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;min-height:54px}
+  </style>
 </head>
-
 <body>
-
-<div class="container">
-
-    <img src="https://file1.hutech.edu.vn/file/editor/homepage/stories/hinh34/logo20CMYK-01.png"
-         alt="hutech"
-         style="display:block;
-                margin-left:auto;
-                margin-right:auto;
-                width:30%;">
-
-    <h4 style="font-weight:bold;text-align:center;">
-        BÀI THỰC HÀNH BẢO MẬT THÔNG TIN NÂNG CAO
-    </h4>
-
-    <ul style="margin-top:30px;">
-        <li><a href="/caesar">Caesar Cipher</a></li>
-        <li><a href="/rsa">RSA Cipher</a></li>
-    </ul>
-
+<div class="container py-3">
+  <header class="hero">
+    <h1 class="h2 fw-bold">LAB 02 · Classical Cipher</h1>
+    <p class="mb-0">Mã hóa và giải mã bằng 5 thuật toán mật mã cổ điển.</p>
+  </header>
+  <section class="card panel p-4">
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label fw-semibold" for="algorithm">Thuật toán</label>
+        <select id="algorithm" class="form-select">
+          <option value="caesar">Caesar</option><option value="vigenere">Vigenère</option><option value="playfair">Playfair</option><option value="transposition">Transposition</option><option value="railfence">Rail Fence</option>
+        </select>
+      </div>
+      <div class="col-md-8"><label class="form-label fw-semibold" for="key">Key</label><input id="key" class="form-control" placeholder="Nhập khóa (số hoặc chữ tùy thuật toán)" value="3"></div>
+      <div class="col-12"><label class="form-label fw-semibold" for="text">Nội dung</label><textarea id="text" class="form-control" rows="5" placeholder="Nhập văn bản cần mã hóa hoặc giải mã"></textarea></div>
+      <div class="col-12 d-flex flex-wrap gap-2"><button id="encrypt" class="btn btn-primary">Mã hóa</button><button id="decrypt" class="btn btn-outline-primary">Giải mã</button><button id="clear" class="btn btn-light">Xóa</button></div>
+      <div class="col-12"><label class="form-label fw-semibold">Kết quả</label><div id="result" class="result" aria-live="polite">Kết quả sẽ hiển thị ở đây.</div></div>
+      <div class="col-12"><div id="matrix" class="small text-muted"></div></div>
+    </div>
+  </section>
+  <p class="text-center text-secondary small mt-3">Lab 02 · Flask REST API</p>
 </div>
-
+<script>
+const $ = id => document.getElementById(id);
+async function run(mode){
+  const algorithm=$('algorithm').value, key=$('key').value.trim(), text=$('text').value;
+  const data={key}; data[mode==='encrypt'?'plain_text':'cipher_text']=text;
+  $('result').textContent='Đang xử lý...'; $('matrix').textContent='';
+  try{
+    const response=await fetch(`/api/${algorithm}/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||'Có lỗi xảy ra');
+    $('result').textContent=result[mode==='encrypt'?'encrypted_text':'decrypted_text']??'';
+    if(result.playfair_matrix) $('matrix').textContent='Ma trận Playfair: '+result.playfair_matrix.map(row=>row.join(' ')).join(' | ');
+  }catch(error){$('result').textContent='Lỗi: '+error.message;}
+}
+$('encrypt').addEventListener('click',()=>run('encrypt'));
+$('decrypt').addEventListener('click',()=>run('decrypt'));
+$('clear').addEventListener('click',()=>{$('text').value='';$('result').textContent='Kết quả sẽ hiển thị ở đây.';$('matrix').textContent='';});
+$('algorithm').addEventListener('change',()=>{$('key').placeholder=$('algorithm').value==='vigenere'||$('algorithm').value==='playfair'?'Nhập khóa chữ':'Nhập khóa số';});
+</script>
 </body>
 </html>

@@ -1,23 +1,22 @@
 class TranspositionCipher:
-    def __init__(self) -> None:
-        pass
+    @staticmethod
+    def _validate_key(key):
+        key = int(key)
+        if key < 1:
+            raise ValueError('Key phải là số nguyên lớn hơn 0.')
+        return key
 
-    def encrypt (self, text, key):
-        encrypt_text = ""
-        for col in range(key):
-            pointer = col
-            while pointer < len(text):
-                encrypt_text += text[pointer]
-                pointer += key
-                return encrypt_text
+    def encrypt(self, text, key):
+        key = self._validate_key(key)
+        return ''.join(text[col::key] for col in range(key))
 
     def decrypt(self, text, key):
-        decrypt_text = [''] * key
-        row, col = 0, 0
-        for symbol in text:
-            decrypt_text[col] += symbol
-            col += 1
-            if col == key or(col == key -1 and row >= len(text) % key):
-                col = 0
-                row += 1
-                return ''.join(decrypt_text)
+        key = self._validate_key(key)
+        length, rows = len(text), (len(text) + key - 1) // key
+        short_cols = key * rows - length
+        cols = [rows - 1 if col >= key - short_cols else rows for col in range(key)]
+        result, pos = [''] * rows, 0
+        for col, col_len in enumerate(cols):
+            for row in range(col_len):
+                result[row] += text[pos]; pos += 1
+        return ''.join(result)
