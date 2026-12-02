@@ -1,5 +1,4 @@
 # Python
-__pycache__/
 *.py[cod]
 *$py.class
 .Python
@@ -24,7 +23,13 @@ Thumbs.db
 *.key
 *.p12
 *.pfx
+
+# Allow public key
+!lab-04/
+!lab-04/dh_key_pair/
 !lab-04/dh_key_pair/server_public_key.pem
 
-# Generated files
+# Other
+*.pyc
+__pycache__/
 *.log

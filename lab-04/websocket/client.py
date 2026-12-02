@@ -1,10 +1,7 @@
-
 import tornado.ioloop
 import tornado.websocket
 
-
 SERVER_URL = "ws://localhost:8888/ws"
-
 
 async def main():
     print("Đang kết nối đến WebSocket server...")
