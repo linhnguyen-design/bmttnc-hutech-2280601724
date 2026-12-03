@@ -133,17 +133,6 @@ Làm tương tự với `dh_key_pair/` và `websocket/`. Các chương trình ha
 - MD5 và các mật mã cổ điển chỉ phù hợp cho mục đích học tập, không dùng để bảo vệ dữ liệu thực tế.
 - Các ví dụ trong repository là bài thực hành, cần rà soát và gia cố trước khi triển khai thật.
 
-## Tiến độ nội dung
-
-| Lab | Nội dung trong bản ZIP |
-|---|---|
-| Lab 1 | Python cơ bản |
-| Lab 2 | Caesar, Playfair, Transposition, Vigenère, Rail Fence |
-| Lab 3 | RSA, ECC, giao diện desktop và API |
-| Lab 4 | Socket, AES/RSA, Diffie-Hellman, Hash, WebSocket |
-| Lab 5 | Chưa có trong ZIP |
-| Lab 6 | Chưa có trong ZIP |
-
 ---
 
 **Sinh viên:** Nguyen Ha Linh  
